@@ -259,14 +259,13 @@ def get_users_by_reminder_time(hhmm: str):
         ).fetchall()
 
 
-def get_users_with_unfinished_habits():
-    """Returns {user_id: [(habit_name, streak), ...]} for habits with streak > 0
-    not yet marked done today — used for the streak-risk warning."""
+def get_users_with_undone_habits():
+    """Returns {user_id: [(habit_name, streak), ...]} for ALL habits not yet
+    marked done today (streak 0 included) — used for Duolingo-style nudges."""
     today = datetime.utcnow().date().isoformat()
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT user_id, name, streak FROM habits "
-            "WHERE streak > 0 AND (last_done IS NULL OR last_done != ?)",
+            "SELECT user_id, name, streak FROM habits WHERE last_done IS NULL OR last_done != ?",
             (today,),
         ).fetchall()
         grouped = {}
